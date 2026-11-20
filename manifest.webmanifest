@@ -1,0 +1,15 @@
+{
+  "name": "Greenbrier River Trail Ambassador",
+  "short_name": "Trail Ambassador",
+  "description": "Report trail issues, log volunteer time and see what the Greenbrier River Trail needs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F4ED",
+  "theme_color": "#08505D",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
