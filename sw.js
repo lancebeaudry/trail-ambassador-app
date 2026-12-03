@@ -1,19 +1,38 @@
 // Keeps the app shell on the phone so it opens with no signal. Data and photos go through the app's outbox, not here.
-const CACHE = 'trail-ambassador-mwp8oxi9';
-const SHELL = ['./', 'index.html', 'app.js?v=mwp8oxi9', 'app.css?v=mwp8oxi9', 'manifest.webmanifest', 'logo.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'trail-ambassador-mx7nz370';
+const FONTS = 'trail-ambassador-fonts';
+const SHELL = ['./', 'index.html', 'app.js?v=mx7nz370', 'app.css?v=mx7nz370', 'manifest.webmanifest', 'logo.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+// How long to wait for a fresh copy of the page before opening the saved one. One bar of signal
+// can hold a request open for a minute, and the trail is no place to stare at a blank screen.
+const PAGE_WAIT_MS = 3500;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Page loads: try the network for a fresh copy, fall back to the cached shell with no signal.
+  if (e.request.method !== 'GET') return;
+  // Google Fonts: keep a copy so the app looks the same with no signal.
+  if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    e.respondWith(caches.open(FONTS).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+      if (res.ok || res.type === 'opaque') c.put(e.request, res.clone());
+      return res;
+    }))));
+    return;
+  }
+  if (url.origin !== location.origin) return;
+  // Page loads: a fresh copy if it comes quickly, otherwise the saved one.
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).catch(() => caches.match('index.html')));
+    e.respondWith((async () => {
+      const net = fetch(e.request);
+      const saved = await caches.match('index.html');
+      if (!saved) return net;
+      const fallback = net.then(res => res.ok ? res : saved, () => saved);
+      return Promise.race([fallback, new Promise(r => setTimeout(() => r(saved), PAGE_WAIT_MS))]);
+    })());
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
