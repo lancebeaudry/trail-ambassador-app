@@ -159,3 +159,4 @@ img { max-width: 100%; }
 
 @media (min-width: 561px) { .app { box-shadow: 0 0 0 1px var(--line); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.clock #covered { display: block; font-size: 15px; color: var(--teal); margin: 2px 0 4px; }

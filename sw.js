@@ -1,7 +1,7 @@
 // Keeps the app shell on the phone so it opens with no signal. Data and photos go through the app's outbox, not here.
-const CACHE = 'trail-ambassador-mx7nz370';
+const CACHE = 'trail-ambassador-mxqqwmyf';
 const FONTS = 'trail-ambassador-fonts';
-const SHELL = ['./', 'index.html', 'app.js?v=mx7nz370', 'app.css?v=mx7nz370', 'manifest.webmanifest', 'logo.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'app.js?v=mxqqwmyf', 'app.css?v=mxqqwmyf', 'manifest.webmanifest', 'logo.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 // How long to wait for a fresh copy of the page before opening the saved one. One bar of signal
 // can hold a request open for a minute, and the trail is no place to stare at a blank screen.
 const PAGE_WAIT_MS = 3500;
